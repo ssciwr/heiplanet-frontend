@@ -37,16 +37,6 @@ test.describe("MobileSideButtons Component", () => {
 			// Ignore if no modal to close
 		}
 
-		// Ensure mobile side buttons are expanded (not minimized)
-		try {
-			const chevronDown = page.locator("svg.lucide-chevron-down");
-			if (await chevronDown.isVisible({ timeout: 2000 })) {
-				await chevronDown.click({ force: true });
-			}
-		} catch (e) {
-			// Ignore if no chevron down button (not minimized)
-		}
-
 		// Wait for any loading to complete
 		await page.waitForTimeout(5000);
 	});
@@ -212,74 +202,14 @@ test.describe("MobileSideButtons Component", () => {
 		// fact the buttons change something on the screen is asserting enough.
 	});
 
-	test("Mobile side buttons are positioned correctly", async ({ page }) => {
-		const mobileSideButtons = page.locator(
-			'[data-testid="mobile-side-buttons"]',
-		);
-
-		// Verify the mobile side buttons are visible
-		await expect(mobileSideButtons).toBeVisible();
-
-		// Check that control buttons are present (at least 6 buttons for mobile)
-		const buttons = mobileSideButtons.locator("button");
-		const buttonCount = await buttons.count();
-		expect(buttonCount).toBeGreaterThanOrEqual(6);
-
-		// Verify essential mobile buttons exist
-		const zoomInButton = page.locator("button").filter({
-			has: page.locator("svg.lucide-plus"),
-		});
-		const zoomOutButton = page.locator("button").filter({
-			has: page.locator("svg.lucide-minus"),
-		});
-		const locationButton = page.locator("button").filter({
-			has: page.locator("svg.lucide-map-pin"),
-		});
-		const screenshotButton = page.locator("button").filter({
-			has: page.locator("svg.lucide-camera"),
-		});
-
-		await expect(zoomInButton).toBeVisible();
-		await expect(zoomOutButton).toBeVisible();
-		await expect(locationButton).toBeVisible();
-		await expect(screenshotButton).toBeVisible();
-	});
-
-	test("Minimize/expand functionality works", async ({ page }) => {
-		const mobileSideButtons = page.locator(
-			'[data-testid="mobile-side-buttons"]',
-		);
-		await expect(mobileSideButtons).toBeVisible();
-
-		// Find the minimize button (chevron up initially)
-		const minimizeButton = page.locator("button").filter({
-			has: page.locator("svg.lucide-chevron-up"),
-		});
-
-		await expect(minimizeButton).toBeVisible();
-
-		// Click to minimize
-		await minimizeButton.click({ force: true });
-
-		// After minimizing, should show chevron down
-		const expandButton = page.locator("button").filter({
-			has: page.locator("svg.lucide-chevron-down"),
-		});
-		await expect(expandButton).toBeVisible();
-
-		// Other buttons should be hidden when minimized
-		const zoomInButton = page.locator("button").filter({
-			has: page.locator("svg.lucide-plus"),
-		});
-		await expect(zoomInButton).not.toBeVisible();
-
-		// Click to expand
-		await expandButton.click({ force: true });
-
-		// Should show chevron up again
-		await expect(minimizeButton).toBeVisible();
-
-		// Other buttons should be visible again
-		await expect(zoomInButton).toBeVisible();
+	test("Mobile side buttons are split across both sides", async ({ page }) => {
+		await expect(page.getByTestId("mobile-side-buttons-left")).toBeVisible();
+		await expect(page.getByTestId("mobile-side-buttons")).toBeVisible();
+		await expect(page.getByLabel("Take screenshot")).toBeVisible();
+		await expect(page.getByLabel("About")).toBeVisible();
+		await expect(page.getByLabel("Model info")).toBeVisible();
+		await expect(page.getByLabel("Zoom in")).toBeVisible();
+		await expect(page.getByLabel("Zoom out")).toBeVisible();
+		await expect(page.getByLabel("Show my location")).toBeVisible();
 	});
 });

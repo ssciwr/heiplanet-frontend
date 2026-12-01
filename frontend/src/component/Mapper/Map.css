@@ -514,8 +514,15 @@
 }
 
 .mobile-side-buttons-mobile {
-	right: 26px;
 	top: 18%;
+}
+
+.mobile-side-buttons-right {
+	right: 26px;
+}
+
+.mobile-side-buttons-left {
+	left: 26px;
 }
 
 .mobile-side-buttons .btn-icon {
@@ -541,11 +548,12 @@
 	transform: scale(0.95);
 }
 
-.mobile-side-buttons .minimize-button {
-	margin-top: 8px;
-	opacity: 0.8;
-}
+@media (max-width: 420px) {
+	.mobile-side-buttons-right {
+		right: 14px;
+	}
 
-.mobile-side-buttons .minimize-button:hover {
-	opacity: 1;
+	.mobile-side-buttons-left {
+		left: 14px;
+	}
 }
