@@ -1,18 +1,14 @@
 import { Modal, Spin } from "antd";
 import L from "leaflet";
-import {
-	Camera,
-	ChevronDown,
-	ChevronUp,
-	FileText,
-	Info,
-	MapPin,
-	Minus,
-	Plus,
-} from "lucide-react";
+import { Camera, FileText, Info, MapPin, Minus, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AboutContent } from "../../../static/Footer.tsx";
+import { errorStore } from "../../../stores/ErrorStore";
 import type { Model } from "../../../types/model";
+import {
+	getGeolocationPositionErrorMessage,
+	getGeolocationSetupErrorMessage,
+} from "../../../utils/geolocation";
 import ModelDetailsModal from "./ModelDetailsModal";
 
 interface ScreenshotOptions {
@@ -57,13 +53,10 @@ declare module "leaflet" {
 	): SimpleMapScreenshoter;
 }
 
-type MobileSideButtonsLocation = "bottom-right" | "top-left";
-
 interface MobileSideButtonsProps {
 	map: L.Map | null;
 	modelMetadataLoading: boolean;
 	models: Model[];
-	position?: MobileSideButtonsLocation;
 	selectedModel?: string;
 	onModelSelect?: (modelId: string) => void;
 }
@@ -83,7 +76,6 @@ const MobileSideButtons = ({
 	const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
 	const [screenshoter, setScreenshoter] =
 		useState<L.SimpleMapScreenshoter | null>(null);
-	const [isMinimized, setIsMinimized] = useState<boolean>(false);
 	const [showModelDetails, setShowModelDetails] = useState<boolean>(false);
 
 	useEffect(() => {
@@ -145,15 +137,14 @@ const MobileSideButtons = ({
 	};
 
 	const handleLocationRequest = () => {
-		setIsLocating(true);
-		setShowLocationModal(true);
-
-		if (!navigator.geolocation) {
-			console.error("Geolocation is not supported by this browser");
-			setIsLocating(false);
-			setShowLocationModal(false);
+		const setupErrorMessage = getGeolocationSetupErrorMessage();
+		if (setupErrorMessage) {
+			errorStore.showError("Location Error", setupErrorMessage);
 			return;
 		}
+
+		setIsLocating(true);
+		setShowLocationModal(true);
 
 		navigator.geolocation.getCurrentPosition(
 			(position) => {
@@ -169,19 +160,9 @@ const MobileSideButtons = ({
 				setShowLocationModal(false);
 			},
 			(error) => {
-				let errorMessage = "Unable to get your location";
-				switch (error.code) {
-					case error.PERMISSION_DENIED:
-						errorMessage = "Location permission denied";
-						break;
-					case error.POSITION_UNAVAILABLE:
-						errorMessage = "Location information unavailable";
-						break;
-					case error.TIMEOUT:
-						errorMessage = "Location request timed out";
-						break;
-				}
-				console.error(errorMessage);
+				const errorMessage = getGeolocationPositionErrorMessage(error);
+				console.error("Error getting location:", error);
+				errorStore.showError("Location Error", errorMessage);
 				setIsLocating(false);
 				setShowLocationModal(false);
 			},
@@ -222,10 +203,6 @@ const MobileSideButtons = ({
 		} finally {
 			setIsSaving(false);
 		}
-	};
-
-	const handleToggleMinimize = () => {
-		setIsMinimized(!isMinimized);
 	};
 
 	const circularButtonSize = 18;
@@ -286,91 +263,88 @@ const MobileSideButtons = ({
 		</div>
 	);
 
-	// Mobile: circular buttons with minimize functionality
+	// Mobile: circular buttons split across both sides
 	return (
 		<>
 			<div
 				data-testid="mobile-side-buttons"
-				className="mobile-side-buttons mobile-side-buttons-mobile"
+				className="mobile-side-buttons mobile-side-buttons-mobile mobile-side-buttons-right"
 			>
-				{!isMinimized ? (
-					<>
-						<button
-							type="button"
-							onClick={handleZoomIn}
-							className="btn-icon"
-							style={getButtonStyle()}
-						>
-							<Plus size={circularButtonSize} />
-						</button>
-
-						<button
-							type="button"
-							onClick={handleZoomOut}
-							className="btn-icon"
-							style={getButtonStyle()}
-						>
-							<Minus size={circularButtonSize} />
-						</button>
-
-						<button
-							type="button"
-							onClick={handleLocationRequest}
-							disabled={isLocating}
-							className="btn-icon"
-							style={getButtonStyle()}
-						>
-							<MapPin size={circularButtonSize} />
-						</button>
-
-						<button
-							type="button"
-							onClick={handleSaveScreenshot}
-							disabled={isSaving || !screenshoter}
-							className="btn-icon"
-							style={getButtonStyle()}
-							title={
-								!screenshoter
-									? "Screenshot plugin not loaded"
-									: "Take screenshot"
-							}
-						>
-							<Camera size={circularButtonSize} />
-						</button>
-						<button
-							type="button"
-							onClick={() => setShowInfo(true)}
-							className="btn-icon"
-							style={getButtonStyle()}
-						>
-							<Info size={circularButtonSize} />
-						</button>
-
-						<button
-							type="button"
-							onClick={() => setShowModelDetails(true)}
-							className="btn-icon"
-							disabled={
-								modelMetadataLoading || !selectedModel || models.length === 0
-							}
-							style={getButtonStyle()}
-						>
-							<FileText size={circularButtonSize} />
-						</button>
-					</>
-				) : null}
+				<button
+					type="button"
+					onClick={handleZoomIn}
+					aria-label="Zoom in"
+					title="Zoom in"
+					className="btn-icon"
+					style={getButtonStyle()}
+				>
+					<Plus size={circularButtonSize} />
+				</button>
 
 				<button
 					type="button"
-					onClick={handleToggleMinimize}
-					className="btn-icon minimize-button"
+					onClick={handleZoomOut}
+					aria-label="Zoom out"
+					title="Zoom out"
+					className="btn-icon"
 					style={getButtonStyle()}
 				>
-					{isMinimized ? (
-						<ChevronDown size={circularButtonSize} />
-					) : (
-						<ChevronUp size={circularButtonSize} />
-					)}
+					<Minus size={circularButtonSize} />
+				</button>
+
+				<button
+					type="button"
+					onClick={handleLocationRequest}
+					disabled={isLocating}
+					aria-label="Show my location"
+					title="Show my location"
+					className="btn-icon"
+					style={getButtonStyle()}
+				>
+					<MapPin size={circularButtonSize} />
+				</button>
+			</div>
+
+			<div
+				data-testid="mobile-side-buttons-left"
+				className="mobile-side-buttons mobile-side-buttons-mobile mobile-side-buttons-left"
+			>
+				<button
+					type="button"
+					onClick={handleSaveScreenshot}
+					disabled={isSaving || !screenshoter}
+					aria-label="Take screenshot"
+					className="btn-icon"
+					style={getButtonStyle()}
+					title={
+						!screenshoter ? "Screenshot plugin not loaded" : "Take screenshot"
+					}
+				>
+					<Camera size={circularButtonSize} />
+				</button>
+				<button
+					type="button"
+					onClick={() => setShowInfo(true)}
+					aria-label="About"
+					title="About"
+					className="btn-icon"
+					style={getButtonStyle()}
+				>
+					<Info size={circularButtonSize} />
+				</button>
+
+				<button
+					type="button"
+					onClick={() => setShowModelDetails(true)}
+					aria-label="Model info"
+					title="Model info"
+					className="btn-icon"
+					disabled={
+						modelMetadataLoading || !selectedModel || models.length === 0
+					}
+					style={getButtonStyle()}
+				>
+					<FileText size={circularButtonSize} />
 				</button>
 			</div>
 			{modals}
