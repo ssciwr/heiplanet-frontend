@@ -34,7 +34,7 @@ RUN rm /etc/nginx/conf.d/default.conf
 # Copy your custom nginx config
 COPY ./nginx/conf/nginx.conf /etc/nginx/conf.d/default.conf
 
-RUN chown -R nginx:nginx /var/cache/nginx /var/run /var/log/nginx /usr/share/nginx/html
+RUN chown -R nginx:nginx /var/cache/nginx /run /var/log/nginx /usr/share/nginx/html
 
 USER nginx
 
