@@ -41,8 +41,8 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0(mobx@6.13.7)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       papaparse:
-        specifier: ^5.5.2
-        version: 5.5.3
+        specifier: ^5.7.1
+        version: 5.7.1
       react:
         specifier: ^19.1.0
         version: 19.1.0
@@ -3451,10 +3451,10 @@ packages:
       }
     engines: { node: ">=10" }
 
-  papaparse@5.5.3:
+  papaparse@5.7.1:
     resolution:
       {
-        integrity: sha512-5QvjGxYVjxO59MGU2lHVYpRWBBtKHnlIAcSe1uNFCkkptUh63NFRj0FJQm7nR67puEruUci/ZkjmEFrjCAyP4A==,
+        integrity: sha512-qOR+UDWv6D3hMxnWWOk0ZpBdCkd+kw5Yh7aXOaNSQU8A+73EA2bhW7EiUix/hY0yulUi5FRvt7PpYSI2VDvY0g==,
       }
 
   parent-module@1.0.1:
@@ -7371,7 +7371,7 @@ snapshots:
     dependencies:
       p-limit: 3.1.0
 
-  papaparse@5.5.3: {}
+  papaparse@5.7.1: {}
 
   parent-module@1.0.1:
     dependencies:
